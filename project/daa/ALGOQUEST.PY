@@ -12,17 +12,21 @@ class AlgoQuest:
     def __init__(self, root):
         self.root = root
         self.root.title("⚔️ ALGOQUEST — The Algorithm Visualizer")
-        self.root.geometry("1100x700")
+        self.root.geometry("1100x750")
         self.root.configure(bg="#0f172a")
 
+        # Title
         title = tk.Label(root, text="🧩 ALGOQUEST — The Algorithm Visualizer",
                          font=("Arial", 22, "bold"), bg="#0f172a", fg="#38bdf8")
         title.pack(pady=10)
 
+        # Top Frame
         top = tk.Frame(root, bg="#0f172a")
         top.pack(pady=5)
 
-        tk.Label(top, text="Choose Algorithm:", font=("Arial", 12), fg="white", bg="#0f172a").grid(row=0, column=0, padx=10)
+        # Algorithm Selection
+        tk.Label(top, text="Choose Algorithm:", font=("Arial", 12),
+                 fg="white", bg="#0f172a").grid(row=0, column=0, padx=10)
         self.algo = ttk.Combobox(top, values=[
             "Quick Sort", "Merge Sort", "Dijkstra", "Kruskal", "0/1 Knapsack"
         ], width=25, font=("Arial", 12))
@@ -32,25 +36,36 @@ class AlgoQuest:
         ttk.Button(top, text="Run", command=self.run_algo).grid(row=0, column=2, padx=10)
         ttk.Button(top, text="Reset", command=self.reset_canvas).grid(row=0, column=3, padx=10)
 
-        # Canvas area
+        # --- Custom Array Input Section ---
+        tk.Label(top, text="Enter Numbers (comma-separated):", font=("Arial", 12),
+                 fg="white", bg="#0f172a").grid(row=1, column=0, padx=10, pady=5)
+        self.custom_entry = tk.Entry(top, width=40, font=("Arial", 12))
+        self.custom_entry.grid(row=1, column=1, padx=10, pady=5)
+
+        self.use_custom = tk.BooleanVar()
+        tk.Checkbutton(top, text="Use My Numbers", variable=self.use_custom,
+                       bg="#0f172a", fg="white", selectcolor="#1e293b").grid(row=1, column=2)
+
+        # Canvas Area
         self.canvas = tk.Canvas(root, width=950, height=450, bg="#1e293b", highlightthickness=0)
         self.canvas.pack(pady=20)
 
-        # Step-by-step output area
+        # Output Log
         self.output = tk.Text(root, height=8, width=120, bg="#0f172a", fg="#f8fafc", font=("Consolas", 10))
         self.output.pack(pady=5)
 
+    # ---------- Reset ----------
     def reset_canvas(self):
         self.canvas.delete("all")
         self.output.delete("1.0", tk.END)
 
-    # ---------- Step logging ----------
+    # ---------- Log ----------
     def log_step(self, text):
         self.output.insert(tk.END, text + "\n")
         self.output.see(tk.END)
         self.root.update_idletasks()
 
-    # ---------- Sorting Visualization ----------
+    # ---------- Draw Bars ----------
     def draw_bars(self, data, colors):
         self.canvas.delete("all")
         c_w, c_h = 900, 400
@@ -65,8 +80,21 @@ class AlgoQuest:
             self.canvas.create_text(x0 + 5, y0 - 10, text=str(height), fill="#e2e8f0", font=("Arial", 9))
         self.root.update()
 
+    # ---------- Sorting ----------
     def visualize_sort(self, algo):
-        arr = [random.randint(10, 100) for _ in range(10)]
+        # ✅ Custom or random array
+        if self.use_custom.get():
+            try:
+                arr = list(map(int, self.custom_entry.get().split(',')))
+                if not arr:
+                    raise ValueError
+                self.log_step(f"Using custom array: {arr}")
+            except ValueError:
+                self.log_step("⚠️ Invalid input! Using random array instead.")
+                arr = [random.randint(10, 100) for _ in range(10)]
+        else:
+            arr = [random.randint(10, 100) for _ in range(10)]
+
         self.log_step(f"Initial array: {arr}")
         self.draw_bars(arr, ["#38bdf8"] * len(arr))
         time.sleep(0.5)
@@ -129,7 +157,7 @@ class AlgoQuest:
         while j < len(right):
             arr[k] = right[j]; j += 1; k += 1
 
-    # ---------- Dijkstra Visualization ----------
+    # ---------- Dijkstra ----------
     def visualize_dijkstra(self):
         graph = {
             'A': [('B', 4), ('C', 2)],
@@ -167,7 +195,7 @@ class AlgoQuest:
         for k,v in dist.items():
             self.log_step(f"{k}: {v}")
 
-    # ---------- Kruskal Visualization ----------
+    # ---------- Kruskal ----------
     def visualize_kruskal(self):
         nodes = ['A', 'B', 'C', 'D', 'E']
         edges = [
@@ -203,7 +231,7 @@ class AlgoQuest:
         total=sum(w for _,_,w in mst)
         self.log_step(f"Total MST weight = {total}")
 
-    # ---------- Knapsack Visualization ----------
+    # ---------- Knapsack ----------
     def visualize_knapsack(self):
         weights=[2,3,4,5]; values=[3,4,5,8]; cap=8
         n=len(values)
